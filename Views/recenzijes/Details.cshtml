@@ -1,45 +1,73 @@
 ﻿@model SkillSwap.Models.recenzije
+@using System.Security.Claims
+
 @{
     ViewData["Title"] = "Detalji recenzije";
+
+    var myIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    bool canEdit = Guid.TryParse(myIdStr, out var myId) && myId == Model.ocjenjivac_id;
+
+    string SesijaTekst =
+        (Model.sesija?.mentor?.prikazno_ime ?? Model.sesija?.mentor?.korisnicko_ime ?? "?")
+        + " → " +
+        (Model.sesija?.polaznik?.prikazno_ime ?? Model.sesija?.polaznik?.korisnicko_ime ?? "?")
+        + " — " +
+        (Model.sesija?.vjestina?.naziv ?? "?");
 }
-<h2>Detalji recenzije</h2>
+
+<h2>@ViewData["Title"]</h2>
 <hr />
-<dl class="row">
-    <dt class="col-sm-3">Ocjenjivač</dt>
-    <dd class="col-sm-9">
-        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.ocjenjivac_id">
-            @Model.ocjenjivac?.prikazno_ime (@Model.ocjenjivac?.korisnicko_ime)
-        </a>
-    </dd>
 
-    <dt class="col-sm-3">Ocijenjeni</dt>
-    <dd class="col-sm-9">
-        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.ocijenjeni_id">
-            @Model.ocijenjeni?.prikazno_ime (@Model.ocijenjeni?.korisnicko_ime)
-        </a>
-    </dd>
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Ocjenjivač</dt>
+            <dd class="col-sm-9">
+                @(Model.ocjenjivac?.prikazno_ime ?? Model.ocjenjivac?.korisnicko_ime)
+                <small class="text-muted">(@Model.ocjenjivac?.email)</small>
+            </dd>
 
-    <dt class="col-sm-3">Sesija</dt>
-    <dd class="col-sm-9">
-        @if (Model.sesija != null)
-        {
-            <a asp-controller="Sesijes" asp-action="Details" asp-route-id="@Model.sesija_id">
-                @Model.sesija.mentor?.prikazno_ime → @Model.sesija.polaznik?.prikazno_ime — @Model.sesija.vjestina?.naziv
-            </a>
-        }
-    </dd>
+            <dt class="col-sm-3">Ocijenjeni</dt>
+            <dd class="col-sm-9">
+                @(Model.ocijenjeni?.prikazno_ime ?? Model.ocijenjeni?.korisnicko_ime)
+                <small class="text-muted">(@Model.ocijenjeni?.email)</small>
+            </dd>
 
-    <dt class="col-sm-3">Ocjena</dt>
-    <dd class="col-sm-9">@Model.ocjena</dd>
+            <dt class="col-sm-3">Sesija</dt>
+            <dd class="col-sm-9">@SesijaTekst</dd>
 
-    <dt class="col-sm-3">Komentar</dt>
-    <dd class="col-sm-9">@Model.komentar</dd>
+            <dt class="col-sm-3">Ocjena</dt>
+            <dd class="col-sm-9">
+                <strong>@Model.ocjena</strong> / 5
+            </dd>
 
-    <dt class="col-sm-3">Datum</dt>
-    <dd class="col-sm-9">@Model.datum?.ToString("dd.MM.yyyy HH:mm")</dd>
-</dl>
+            <dt class="col-sm-3">Komentar</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrWhiteSpace(Model.komentar))
+                {
+                    @Model.komentar
+                }
+                else
+                {
+                    <span class="text-muted">—</span>
+                }
+            </dd>
 
-<p>
-    <a asp-action="Edit" asp-route-id="@Model.id" class="btn btn-warning">Uredi</a>
-    <a asp-action="Index" class="btn btn-secondary">Natrag</a>
-</p>
+            <dt class="col-sm-3">Datum</dt>
+            <dd class="col-sm-9">@Model.datum?.ToString("dd.MM.yyyy. HH:mm")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="mt-3">
+    @if (canEdit)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.id" class="btn btn-warning">Uredi</a>
+        <a asp-action="Delete" asp-route-id="@Model.id" class="btn btn-danger ms-1">Obriši</a>
+    }
+    <a asp-action="Index" class="btn btn-secondary ms-1">Natrag</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

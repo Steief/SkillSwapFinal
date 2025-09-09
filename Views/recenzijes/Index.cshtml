@@ -1,48 +1,88 @@
-﻿@model IEnumerable<SkillSwap.Models.recenzije>
+﻿@using System.Security.Claims
+@model IEnumerable<SkillSwap.Models.recenzije>
 
 @{
     ViewData["Title"] = "Recenzije";
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 }
 
-<h2>@ViewData["Title"]</h2>
-<hr />
+<h2 class="mb-3">@ViewData["Title"]</h2>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Nova recenzija</a>
-</p>
+@if (TempData["ok"] is string okMsg)
+{
+        <div class="alert alert-success">@okMsg</div>
+}
 
-<table class="table table-striped table-bordered">
+<div class="mb-3">
+    @if (User?.Identity?.IsAuthenticated ?? false)
+    {
+            <a asp-action="Create" class="btn btn-primary">Nova recenzija</a>
+    }
+    else
+    {
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">
+                Prijavi se za dodavanje recenzije
+            </a>
+    }
+</div>
+
+<table class="table table-striped table-bordered align-middle">
     <thead class="table-dark">
         <tr>
+            <th>Sesija</th>
             <th>Ocjenjivač</th>
             <th>Ocijenjeni</th>
-            <th>Sesija</th>
-            <th>Ocjena</th>
+            <th class="text-center" style="width:90px;">Ocjena</th>
             <th>Komentar</th>
-            <th>Datum</th>
-            <th style="width:180px;">Akcije</th>
+            <th style="width:160px;">Datum</th>
+            <th style="width:220px;">Akcije</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @if (Model != null && Model.Any())
+        {
+            foreach (var r in Model)
+            {
+                var mentorIme = r.sesija?.mentor?.prikazno_ime ?? r.sesija?.mentor?.korisnicko_ime ?? "—";
+                var polaznikIme = r.sesija?.polaznik?.prikazno_ime ?? r.sesija?.polaznik?.korisnicko_ime ?? "—";
+                var vjestinaNaziv = r.sesija?.vjestina?.naziv ?? "—";
+                var ocjenjivacIme = r.ocjenjivac?.prikazno_ime ?? r.ocjenjivac?.korisnicko_ime ?? "—";
+                var ocijenjeniIme = r.ocijenjeni?.prikazno_ime ?? r.ocijenjeni?.korisnicko_ime ?? "—";
+                bool isAuthor = currentUserId != null && Guid.TryParse(currentUserId, out var g) && r.ocjenjivac_id == g;
+
+                    <tr>
+                        <td>
+                            <div>
+                                <strong>@mentorIme</strong> → <strong>@polaznikIme</strong><br />
+                                <small class="text-muted">@vjestinaNaziv</small>
+                            </div>
+                        </td>
+                        <td>@ocjenjivacIme</td>
+                        <td>@ocijenjeniIme</td>
+                        <td class="text-center"><strong>@r.ocjena</strong></td>
+                        <td>@(string.IsNullOrWhiteSpace(r.komentar) ? "-" : r.komentar)</td>
+                        <td>@(r.datum.HasValue ? r.datum.Value.ToLocalTime().ToString("dd.MM.yyyy. HH:mm") : "-")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@r.id" class="btn btn-sm btn-info me-1">Detalji</a>
+
+                        @if (isAuthor)
+                        {
+                                    <a asp-action="Edit" asp-route-id="@r.id" class="btn btn-sm btn-warning me-1">Uredi</a>
+                                    <a asp-action="Delete" asp-route-id="@r.id" class="btn btn-sm btn-danger">Obriši</a>
+                        }
+                        else
+                        {
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>Uredi</button>
+                                    <button class="btn btn-sm btn-outline-secondary" disabled>Obriši</button>
+                        }
+                        </td>
+                    </tr>
+            }
+        }
+        else
         {
             <tr>
-                <td>@item.ocjenjivac?.prikazno_ime (@item.ocjenjivac?.korisnicko_ime)</td>
-                <td>@item.ocijenjeni?.prikazno_ime (@item.ocijenjeni?.korisnicko_ime)</td>
-                <td>
-                    @if (item.sesija != null)
-                    {
-                        <span>@item.sesija.mentor?.prikazno_ime → @item.sesija.polaznik?.prikazno_ime — @item.sesija.vjestina?.naziv</span>
-                    }
-                </td>
-                <td><strong>@item.ocjena</strong></td>
-                <td>@item.komentar</td>
-                <td>@item.datum?.ToString("dd.MM.yyyy HH:mm")</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.id" class="btn btn-sm btn-warning">Uredi</a>
-                    <a asp-action="Details" asp-route-id="@item.id" class="btn btn-sm btn-info">Detalji</a>
-                    <a asp-action="Delete" asp-route-id="@item.id" class="btn btn-sm btn-danger">Obriši</a>
-                </td>
+                <td colspan="7" class="text-center text-muted">Nema recenzija za prikaz.</td>
             </tr>
         }
     </tbody>

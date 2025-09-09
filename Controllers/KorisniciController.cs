@@ -6,13 +6,20 @@ using SkillSwap.Models;
 
 namespace SkillSwap.Controllers
 {
-    [Authorize]
+    [Authorize] // po defaultu treba login
     public class KorisniciController : Controller
     {
         private readonly SkillSwapContext _context;
         public KorisniciController(SkillSwapContext context) => _context = context;
 
-        // LISTA (pretraživanje)
+        // enum za čitljivost
+        private enum StranaVjestine
+        {
+            Nudi = 1,
+            Trazi = 2
+        }
+
+        // LISTA (dopušteno i bez prijave)
         [AllowAnonymous]
         public async Task<IActionResult> Index(string? q)
         {
@@ -20,22 +27,56 @@ namespace SkillSwap.Controllers
 
             if (!string.IsNullOrWhiteSpace(q))
             {
+                string p = $"%{q}%";
                 upit = upit.Where(k =>
-                    EF.Functions.Like(k.prikazno_ime ?? "", $"%{q}%") ||
-                    EF.Functions.Like(k.korisnicko_ime, $"%{q}%") ||
-                    EF.Functions.Like(k.email, $"%{q}%") ||
-                    EF.Functions.Like(k.lokacija ?? "", $"%{q}%"));
+                    EF.Functions.Like(k.prikazno_ime ?? "", p) ||
+                    EF.Functions.Like(k.korisnicko_ime, p) ||
+                    EF.Functions.Like(k.email, p) ||
+                    EF.Functions.Like(k.lokacija ?? "", p));
             }
 
-            var korisnici = await upit
+            var model = await upit
                 .OrderBy(k => k.prikazno_ime ?? k.korisnicko_ime)
+                .Select(k => new KorisnikIndexVM
+                {
+                    Id = k.id,
+                    KorisnickoIme = k.korisnicko_ime,
+                    PrikaznoIme = k.prikazno_ime,
+                    Email = k.email,
+                    Lokacija = k.lokacija,
+
+                    Nudi = string.Join(", ",
+                        k.korisnicke_vjestines
+                            .Where(kv => kv.strana == (int)StranaVjestine.Nudi)
+                            .OrderBy(kv => kv.vjestina!.naziv)
+                            .Select(kv => kv.vjestina!.naziv)
+                            .Take(3)),
+
+                    Trazi = string.Join(", ",
+                        k.korisnicke_vjestines
+                            .Where(kv => kv.strana == (int)StranaVjestine.Trazi)
+                            .OrderBy(kv => kv.vjestina!.naziv)
+                            .Select(kv => kv.vjestina!.naziv)
+                            .Take(3)),
+
+                    SesijeMentor = k.sesijementors.Count(),
+                    SesijePolaznik = k.sesijepolazniks.Count(),
+                    RecenzijeNapisane = k.recenzijeocjenjivacs.Count(),
+                    RecenzijePrimljene = k.recenzijeocijenjenis.Count()
+                })
                 .ToListAsync();
 
+            foreach (var x in model)
+            {
+                if (string.IsNullOrWhiteSpace(x.Nudi)) x.Nudi = "-";
+                if (string.IsNullOrWhiteSpace(x.Trazi)) x.Trazi = "-";
+            }
+
             ViewBag.Q = q;
-            return View(korisnici);
+            return View(model);
         }
 
-        // DETALJI
+        // DETALJI (dopušteno i bez prijave)
         [AllowAnonymous]
         public async Task<IActionResult> Details(Guid? id)
         {
@@ -54,14 +95,12 @@ namespace SkillSwap.Controllers
             return View(korisnik);
         }
 
-        // ======== UREĐIVANJE VLASTITOG PROFILA ========
+        // ======== UREĐIVANJE VLASTITOG PROFILA (samo prijavljeni) ========
 
-        // GET: /Korisnici/Edit  (ako bez id -> uređuješ sebe)
         public async Task<IActionResult> Edit(Guid? id)
         {
             var currentId = GetCurrentUserId();
             var targetId = id ?? currentId;
-
             if (targetId != currentId) return Forbid();
 
             var k = await _context.Korisnici.FirstOrDefaultAsync(x => x.id == targetId);
@@ -79,7 +118,6 @@ namespace SkillSwap.Controllers
             return View(vm);
         }
 
-        // POST: /Korisnici/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(KorisnikEditVM vm)
@@ -90,7 +128,6 @@ namespace SkillSwap.Controllers
 
             if (!ModelState.IsValid) return View(vm);
 
-            // jedinstven email ako mijenja
             if (!string.Equals(k.email, vm.Email, StringComparison.OrdinalIgnoreCase))
             {
                 bool emailTaken = await _context.Korisnici.AnyAsync(x => x.email == vm.Email && x.id != currentId);
@@ -111,8 +148,6 @@ namespace SkillSwap.Controllers
             return RedirectToAction(nameof(Details), new { id = k.id });
         }
 
-        // ======== PROMJENA LOZINKE ========
-
         [HttpGet]
         public IActionResult ChangePassword() => View(new ChangePasswordVM());
 
@@ -126,7 +161,6 @@ namespace SkillSwap.Controllers
             var k = await _context.Korisnici.FirstOrDefaultAsync(x => x.id == currentId);
             if (k == null) return NotFound();
 
-            // provjera stare lozinke
             if (!Security.PasswordHasher.Verify(vm.CurrentPassword, k.lozinka))
             {
                 ModelState.AddModelError(nameof(vm.CurrentPassword), "Trenutna lozinka nije ispravna.");

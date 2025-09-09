@@ -1,65 +1,60 @@
 ﻿@model SkillSwap.Models.recenzije
-
 @{
     ViewData["Title"] = "Uredi recenziju";
 }
 
-<h2>Uredi recenziju</h2>
+<h2>@ViewData["Title"]</h2>
 <hr />
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="id" />
+<form asp-action="Edit" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="id" />
 
-            <div class="mb-3">
-                <label asp-for="sesija_id" class="form-label">Sesija</label>
-                <select asp-for="sesija_id" class="form-select" asp-items="ViewBag.sesija_id"></select>
-                <span asp-validation-for="sesija_id" class="text-danger"></span>
-            </div>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="mb-3">
-                <label asp-for="ocjenjivac_id" class="form-label">Ocjenjivač</label>
-                <select asp-for="ocjenjivac_id" class="form-select" asp-items="ViewBag.ocjenjivac_id"></select>
-                <span asp-validation-for="ocjenjivac_id" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="ocijenjeni_id" class="form-label">Ocijenjeni</label>
-                <select asp-for="ocijenjeni_id" class="form-select" asp-items="ViewBag.ocijenjeni_id"></select>
-                <span asp-validation-for="ocijenjeni_id" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="ocjena" class="form-label">Ocjena (1–5)</label>
-                <input asp-for="ocjena" type="number" min="1" max="5" class="form-control" />
-                <span asp-validation-for="ocjena" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="komentar" class="form-label">Komentar</label>
-                <textarea asp-for="komentar" class="form-control" rows="4"></textarea>
-                <span asp-validation-for="komentar" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="datum" class="form-label">Datum</label>
-                <!-- DateTime? -> datetime-local očekuje format yyyy-MM-ddTHH:mm -->
-                <input type="datetime-local"
-                       class="form-control"
-                       name="datum"
-                       value="@(Model.datum.HasValue ? Model.datum.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
-                <span asp-validation-for="datum" class="text-danger"></span>
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-success">Spremi</button>
-                <a asp-action="Index" class="btn btn-secondary">Natrag na listu</a>
-            </div>
-        </form>
+    <div class="col-12">
+        <label class="form-label">Sesija</label>
+        <select class="form-select" asp-for="sesija_id" asp-items="ViewBag.sesija_id" disabled></select>
+        <input type="hidden" asp-for="sesija_id" />
+        <span asp-validation-for="sesija_id" class="text-danger"></span>
     </div>
-</div>
+
+    <div class="col-md-6">
+        <label class="form-label">Ocjenjivač</label>
+        <input type="text" class="form-control" value="@(ViewBag.OcjenjivacIme as string ?? User?.Identity?.Name ?? "Ja")" disabled />
+        <input type="hidden" asp-for="ocjenjivac_id" />
+        <span asp-validation-for="ocjenjivac_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ocijenjeni_id" class="form-label">Ocijenjeni</label>
+        <select asp-for="ocijenjeni_id" class="form-select" asp-items="ViewBag.ocijenjeni_id"></select>
+        <span asp-validation-for="ocijenjeni_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="ocjena" class="form-label">Ocjena (1–5)</label>
+        <input asp-for="ocjena" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="ocjena" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="komentar" class="form-label">Komentar</label>
+        <textarea asp-for="komentar" rows="4" class="form-control"></textarea>
+        <span asp-validation-for="komentar" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="datum" class="form-label">Datum</label>
+        <input asp-for="datum" type="datetime-local" class="form-control" />
+        <span asp-validation-for="datum" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Spremi</button>
+        <a asp-action="Index" class="btn btn-secondary ms-2">Natrag</a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

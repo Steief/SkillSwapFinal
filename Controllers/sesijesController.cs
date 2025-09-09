@@ -8,44 +8,50 @@ using SkillSwap.Models;
 namespace SkillSwap.Controllers
 {
     [Authorize]
-    public class sesijesController : Controller
+    public class SesijesController : Controller
     {
         private readonly SkillSwapContext _context;
-        public sesijesController(SkillSwapContext context) => _context = context;
+        public SesijesController(SkillSwapContext context) => _context = context;
 
+        // INDEX
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
-            var upit = _context.Sesije
+            var sesije = await _context.Sesije
                 .Include(s => s.mentor)
                 .Include(s => s.polaznik)
                 .Include(s => s.vjestina)
-                .OrderByDescending(s => s.pocetak);
+                .OrderByDescending(s => s.pocetak)
+                .ToListAsync();
 
-            return View(await upit.ToListAsync());
+            return View(sesije);
         }
 
+        // DETAILS
         [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null) return NotFound();
 
-            var s = await _context.Sesije
-                .Include(x => x.mentor)
-                .Include(x => x.polaznik)
-                .Include(x => x.vjestina)
+            var sesija = await _context.Sesije
+                .Include(s => s.mentor)
+                .Include(s => s.polaznik)
+                .Include(s => s.vjestina)
                 .FirstOrDefaultAsync(m => m.id == id);
 
-            if (s == null) return NotFound();
-            return View(s);
+            if (sesija == null) return NotFound();
+
+            return View(sesija);
         }
 
+        // CREATE (GET)
         public IActionResult Create()
         {
             NapuniDropdownove();
             return View();
         }
 
+        // CREATE (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("mentor_id,polaznik_id,vjestina_id,pocetak,kraj,status,biljeske")] sesije s)
@@ -54,23 +60,14 @@ namespace SkillSwap.Controllers
             ModelState.Remove("polaznik");
             ModelState.Remove("vjestina");
 
-            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (!Guid.TryParse(userIdStr, out var userId)) return Forbid();
-
-            // pravilo: barem jedan sudionik = ja
-            if (s.mentor_id != userId && s.polaznik_id != userId)
-                ModelState.AddModelError(string.Empty, "Moraš biti mentor ili polaznik sesije koju kreiraš.");
-
-            if (s.vjestina_id <= 0) ModelState.AddModelError(nameof(s.vjestina_id), "Odaberi vještinu.");
-            if (s.pocetak == default) ModelState.AddModelError(nameof(s.pocetak), "Postavi početak.");
-            if (s.kraj.HasValue && s.kraj <= s.pocetak) ModelState.AddModelError(nameof(s.kraj), "Kraj mora biti poslije početka.");
-
-            if (!await _context.Korisnici.AnyAsync(k => k.id == s.mentor_id))
-                ModelState.AddModelError(nameof(s.mentor_id), "Mentor ne postoji.");
-            if (!await _context.Korisnici.AnyAsync(k => k.id == s.polaznik_id))
-                ModelState.AddModelError(nameof(s.polaznik_id), "Polaznik ne postoji.");
-            if (!await _context.Vjestine.AnyAsync(v => v.id == s.vjestina_id))
-                ModelState.AddModelError(nameof(s.vjestina_id), "Vještina ne postoji.");
+            if (s.mentor_id == Guid.Empty)
+                ModelState.AddModelError(nameof(s.mentor_id), "Mentor je obavezan.");
+            if (s.polaznik_id == Guid.Empty)
+                ModelState.AddModelError(nameof(s.polaznik_id), "Polaznik je obavezan.");
+            if (s.vjestina_id <= 0)
+                ModelState.AddModelError(nameof(s.vjestina_id), "Vještina je obavezna.");
+            if (s.mentor_id == s.polaznik_id)
+                ModelState.AddModelError(string.Empty, "Mentor i polaznik ne mogu biti ista osoba.");
 
             if (!ModelState.IsValid)
             {
@@ -80,22 +77,23 @@ namespace SkillSwap.Controllers
 
             _context.Sesije.Add(s);
             await _context.SaveChangesAsync();
+            TempData["ok"] = "Sesija je dodana.";
             return RedirectToAction(nameof(Index));
         }
 
+        // EDIT (GET)
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null) return NotFound();
-            var s = await _context.Sesije.FindAsync(id);
-            if (s == null) return NotFound();
 
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            if (s.mentor_id != userId && s.polaznik_id != userId) return Forbid();
+            var sesija = await _context.Sesije.FindAsync(id);
+            if (sesija == null) return NotFound();
 
-            NapuniDropdownove(s.mentor_id, s.polaznik_id, s.vjestina_id);
-            return View(s);
+            NapuniDropdownove(sesija.mentor_id, sesija.polaznik_id, sesija.vjestina_id);
+            return View(sesija);
         }
 
+        // EDIT (POST)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("id,mentor_id,polaznik_id,vjestina_id,pocetak,kraj,status,biljeske")] sesije s)
@@ -106,13 +104,14 @@ namespace SkillSwap.Controllers
             ModelState.Remove("polaznik");
             ModelState.Remove("vjestina");
 
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var stara = await _context.Sesije.AsNoTracking().FirstOrDefaultAsync(x => x.id == id);
-            if (stara == null) return NotFound();
-            if (stara.mentor_id != userId && stara.polaznik_id != userId) return Forbid();
-
-            if (s.kraj.HasValue && s.kraj <= s.pocetak)
-                ModelState.AddModelError(nameof(s.kraj), "Kraj mora biti poslije početka.");
+            if (s.mentor_id == Guid.Empty)
+                ModelState.AddModelError(nameof(s.mentor_id), "Mentor je obavezan.");
+            if (s.polaznik_id == Guid.Empty)
+                ModelState.AddModelError(nameof(s.polaznik_id), "Polaznik je obavezan.");
+            if (s.vjestina_id <= 0)
+                ModelState.AddModelError(nameof(s.vjestina_id), "Vještina je obavezna.");
+            if (s.mentor_id == s.polaznik_id)
+                ModelState.AddModelError(string.Empty, "Mentor i polaznik ne mogu biti ista osoba.");
 
             if (!ModelState.IsValid)
             {
@@ -120,56 +119,66 @@ namespace SkillSwap.Controllers
                 return View(s);
             }
 
-            _context.Update(s);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            try
+            {
+                _context.Update(s);
+                await _context.SaveChangesAsync();
+                TempData["ok"] = "Sesija je izmijenjena.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _context.Sesije.AnyAsync(x => x.id == s.id))
+                    return NotFound();
+                throw;
+            }
         }
 
+        // DELETE (GET)
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
-            var s = await _context.Sesije
-                .Include(x => x.mentor)
-                .Include(x => x.polaznik)
-                .Include(x => x.vjestina)
+
+            var sesija = await _context.Sesije
+                .Include(s => s.mentor)
+                .Include(s => s.polaznik)
+                .Include(s => s.vjestina)
                 .FirstOrDefaultAsync(m => m.id == id);
-            if (s == null) return NotFound();
 
-            var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            if (s.mentor_id != userId && s.polaznik_id != userId) return Forbid();
+            if (sesija == null) return NotFound();
 
-            return View(s);
+            return View(sesija);
         }
 
+        // DELETE (POST)
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var s = await _context.Sesije.FindAsync(id);
-            if (s != null)
+            var sesija = await _context.Sesije.FindAsync(id);
+            if (sesija != null)
             {
-                var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-                if (s.mentor_id != userId && s.polaznik_id != userId) return Forbid();
-
-                _context.Sesije.Remove(s);
+                _context.Sesije.Remove(sesija);
                 await _context.SaveChangesAsync();
             }
+
+            TempData["ok"] = "Sesija je obrisana.";
             return RedirectToAction(nameof(Index));
         }
 
         private void NapuniDropdownove(Guid? mentorId = null, Guid? polaznikId = null, int? vjestinaId = null)
         {
-            var korisnici = _context.Korisnici
-                .Select(k => new { k.id, tekst = (k.prikazno_ime ?? k.korisnicko_ime) })
-                .OrderBy(k => k.tekst).ToList();
+            ViewBag.mentor_id = new SelectList(
+                _context.Korisnici.OrderBy(k => k.prikazno_ime ?? k.korisnicko_ime),
+                "id", "prikazno_ime", mentorId);
 
-            var vjestine = _context.Vjestine
-                .Select(v => new { v.id, v.naziv })
-                .OrderBy(v => v.naziv).ToList();
+            ViewBag.polaznik_id = new SelectList(
+                _context.Korisnici.OrderBy(k => k.prikazno_ime ?? k.korisnicko_ime),
+                "id", "prikazno_ime", polaznikId);
 
-            ViewData["mentor_id"] = new SelectList(korisnici, "id", "tekst", mentorId);
-            ViewData["polaznik_id"] = new SelectList(korisnici, "id", "tekst", polaznikId);
-            ViewData["vjestina_id"] = new SelectList(vjestine, "id", "naziv", vjestinaId);
+            ViewBag.vjestina_id = new SelectList(
+                _context.Vjestine.OrderBy(v => v.naziv),
+                "id", "naziv", vjestinaId);
         }
     }
 }
