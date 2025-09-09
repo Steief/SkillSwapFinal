@@ -1,0 +1,29 @@
+﻿@model SkillSwap.Models.vjestine
+@{
+    ViewData["Title"] = "Uredi vještinu";
+}
+
+<h2>Uredi vještinu</h2>
+<hr />
+
+<form asp-action="Edit" method="post" class="row g-3">
+    <input type="hidden" asp-for="id" />
+    <div class="col-md-6">
+        <label asp-for="naziv" class="form-label">Naziv</label>
+        <input asp-for="naziv" class="form-control" />
+        <span asp-validation-for="naziv" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label">Kategorija</label>
+        <select asp-for="kategorija_id" class="form-control" asp-items="ViewBag.kategorija_id"></select>
+        <span asp-validation-for="kategorija_id" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Spremi</button>
+        <a asp-action="Index" class="btn btn-secondary">Natrag</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

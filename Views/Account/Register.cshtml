@@ -1,0 +1,54 @@
+﻿@model SkillSwap.Models.RegisterVM
+@{
+    ViewData["Title"] = "Registracija";
+}
+
+<h2>Registracija</h2>
+<hr />
+
+<form asp-action="Register" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <div class="col-md-6">
+        <label asp-for="KorisnickoIme" class="form-label"></label>
+        <input asp-for="KorisnickoIme" class="form-control" />
+        <span asp-validation-for="KorisnickoIme" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Lozinka" class="form-label"></label>
+        <input asp-for="Lozinka" class="form-control" />
+        <span asp-validation-for="Lozinka" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PotvrdaLozinke" class="form-label"></label>
+        <input asp-for="PotvrdaLozinke" class="form-control" />
+        <span asp-validation-for="PotvrdaLozinke" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PrikaznoIme" class="form-label"></label>
+        <input asp-for="PrikaznoIme" class="form-control" />
+        <span asp-validation-for="PrikaznoIme" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Lokacija" class="form-label"></label>
+        <input asp-for="Lokacija" class="form-control" />
+        <span asp-validation-for="Lokacija" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Biografija" class="form-label"></label>
+        <textarea asp-for="Biografija" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Biografija" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Registriraj se</button>
+        <a asp-action="Login" class="btn btn-secondary">Već imam račun</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

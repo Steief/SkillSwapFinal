@@ -1,0 +1,53 @@
+﻿@model IEnumerable<SkillSwap.Models.korisnicke_vjestine>
+@{
+    ViewData["Title"] = "Moje vještine";
+}
+
+<h2>Moje vještine</h2>
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-success">Dodaj vještinu</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Još nemaš dodanih vještina.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Vrsta</th>
+                <th>Vještina</th>
+                <th>Kategorija</th>
+                <th>Razina (1–5)</th>
+                <th style="width:160px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var x in Model)
+            {
+                <tr>
+                    <td>
+                        @if (x.strana == 1)
+                        {
+                            <span class="badge bg-primary">Nudim</span>
+                        }
+                        else if (x.strana == 2)
+                        {
+                            <span class="badge bg-secondary">Tražim</span>
+                        }
+                    </td>
+                    <td>@x.vjestina?.naziv</td>
+                    <td>@x.vjestina?.kategorija?.naziv</td>
+                    <td>@x.razina</td>
+                    <td class="text-end">
+                        <a asp-action="Edit" asp-route-id="@x.id" class="btn btn-sm btn-warning">Uredi</a>
+                        <a asp-action="Delete" asp-route-id="@x.id" class="btn btn-sm btn-danger">Obriši</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

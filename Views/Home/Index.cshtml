@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Dobrodošli na SkillSwap";
+}
+
+<div class="container mt-5">
+    <div class="text-center">
+        <h1 class="display-4 fw-bold">Dobrodošli na <span class="text-primary">SkillSwap</span></h1>
+        <p class="lead mt-3">
+            Mjesto gdje korisnici međusobno razmjenjuju znanje i vještine – potpuno besplatno.
+        </p>
+        @if (User?.Identity?.IsAuthenticated ?? false)
+        {
+            <a asp-controller="Vjestines" asp-action="Index" class="btn btn-primary btn-lg mt-3">Istraži vještine</a>
+            <a asp-controller="Sesijes" asp-action="Index" class="btn btn-outline-secondary btn-lg mt-3">Moje sesije</a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Register" class="btn btn-success btn-lg mt-3">Registriraj se</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg mt-3">Prijava</a>
+        }
+    </div>
+
+    <hr class="my-5" />
+
+    <div class="row text-center">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">👩‍🏫 Nauči novu vještinu</h5>
+                    <p class="card-text">Pregledaj što drugi korisnici nude i pronađi mentora.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">🤝 Podijeli svoje znanje</h5>
+                    <p class="card-text">Objavi vještinu i podučavaj druge – bez novčane transakcije.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">⭐ Ostavi recenziju</h5>
+                    <p class="card-text">Nakon svake sesije možeš ocijeniti i komentirati mentora ili polaznika.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

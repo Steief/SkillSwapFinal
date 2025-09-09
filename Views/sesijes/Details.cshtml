@@ -1,0 +1,36 @@
+﻿@model SkillSwap.Models.sesije
+
+@{
+    ViewData["Title"] = "Detalji sesije";
+}
+
+<h2>Detalji sesije</h2>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Mentor</dt>
+    <dd class="col-sm-10">
+        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.mentor_id">
+            @Model.mentor?.prikazno_ime
+        </a>
+    </dd>
+
+    <dt class="col-sm-2">Polaznik</dt>
+    <dd class="col-sm-10">
+        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.polaznik_id">
+            @Model.polaznik?.prikazno_ime
+        </a>
+    </dd>
+
+    <dt class="col-sm-2">Vještina</dt>
+    <dd class="col-sm-10">
+        <a asp-controller="Vjestines" asp-action="Details" asp-route-id="@Model.vjestina_id">
+            @Model.vjestina?.naziv
+        </a>
+    </dd>
+</dl>
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.id" class="btn btn-primary">Uredi</a>
+    <a asp-action="Index" class="btn btn-secondary">Natrag na listu</a>
+</div>

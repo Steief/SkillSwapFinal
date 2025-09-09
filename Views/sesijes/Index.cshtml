@@ -1,0 +1,65 @@
+﻿@model IEnumerable<SkillSwap.Models.sesije>
+
+@{
+    ViewData["Title"] = "Sesije";
+}
+
+<h2>Sesije</h2>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nova sesija</a>
+</p>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Mentor</th>
+            <th>Polaznik</th>
+            <th>Vještina</th>
+            <th>Početak</th>
+            <th>Kraj</th>
+            <th>Status</th>
+            <th>Bilješke</th>
+            <th>Akcije</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            string statusText = item.status switch
+            {
+                "1" => "Predloženo",
+                "2" => "Potvrđeno",
+                "3" => "Završeno",
+                "4" => "Otkazano",
+                _ => item.status
+            };
+
+            <tr>
+                <td>
+                    <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@item.mentor_id">
+                        @item.mentor?.prikazno_ime
+                    </a>
+                </td>
+                <td>
+                    <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@item.polaznik_id">
+                        @item.polaznik?.prikazno_ime
+                    </a>
+                </td>
+                <td>
+                    <a asp-controller="Vjestines" asp-action="Details" asp-route-id="@item.vjestina_id">
+                        @item.vjestina?.naziv
+                    </a>
+                </td>
+                <td>@item.pocetak?.ToString("g")</td>
+                <td>@item.kraj?.ToString("g")</td>
+                <td>@statusText</td>
+                <td>@item.biljeske</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.id" class="btn btn-warning btn-sm">Uredi</a>
+                    <a asp-action="Details" asp-route-id="@item.id" class="btn btn-info btn-sm">Detalji</a>
+                    <a asp-action="Delete" asp-route-id="@item.id" class="btn btn-danger btn-sm">Obriši</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

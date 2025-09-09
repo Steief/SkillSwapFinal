@@ -1,0 +1,126 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SkillSwap</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SkillSwap.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        string? currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        string? currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+        string? currentId = ViewContext.RouteData.Values["id"]?.ToString();
+        string? myId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        Func<string, string?, string> isActive = (ctrl, act) =>
+        {
+            bool matchCtrl = string.Equals(currentController, ctrl, StringComparison.OrdinalIgnoreCase);
+            if (!matchCtrl) return "";
+            if (string.IsNullOrEmpty(act)) return "active";
+            return string.Equals(currentAction, act, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+        };
+    }
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">SkillSwap</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div id="mainNavbar" class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <!-- Lijevi meni -->
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Home","Index")" asp-controller="Home" asp-action="Index">Početna</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Korisnici",null)" asp-controller="Korisnici" asp-action="Index">Korisnici</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Vjestines",null)" asp-controller="Vjestines" asp-action="Index">Vještine</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Sesijes",null)" asp-controller="Sesijes" asp-action="Index">Sesije</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Recenzijes",null)" asp-controller="Recenzijes" asp-action="Index">Recenzije</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @isActive("Home","Privacy")" asp-controller="Home" asp-action="Privacy">Privatnost</a>
+                        </li>
+                    </ul>
+
+                    <!-- Desni meni -->
+                    <ul class="navbar-nav">
+                        @if (User?.Identity?.IsAuthenticated ?? false)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @User.Identity!.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                    <li>
+                                        <a class="dropdown-item @(currentController == "Korisnici" && currentAction == "Details" && currentId == myId ? "active" : "")"
+                                           asp-controller="Korisnici"
+                                           asp-action="Details"
+                                           asp-route-id="@myId">
+                                            Moj profil
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item @(currentController == "Korisnici" && currentAction == "Edit" ? "active" : "")"
+                                           asp-controller="Korisnici"
+                                           asp-action="Edit"
+                                           asp-route-id="@myId">
+                                            Uredi profil
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="px-3">
+                                            <button type="submit" class="btn btn-link dropdown-item p-0">Odjava</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @isActive("Account","Login")" asp-controller="Account" asp-action="Login">Prijava</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark @isActive("Account","Register")" asp-controller="Account" asp-action="Register">Registracija</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; @DateTime.Now.Year - SkillSwap - <a asp-controller="Home" asp-action="Privacy">Privatnost</a>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

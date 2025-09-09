@@ -1,0 +1,33 @@
+﻿@model SkillSwap.Models.korisnicke_vjestine
+@{
+    ViewData["Title"] = "Obriši vještinu";
+}
+
+<h2>Obriši vještinu</h2>
+<hr />
+
+<h4>Jeste li sigurni da želite obrisati ovu vještinu?</h4>
+
+<div class="mb-3">
+    <dl class="row">
+        <dt class="col-sm-3">Vrsta</dt>
+        <dd class="col-sm-9">
+            @(Model.strana == 1 ? "Nudim" : "Tražim")
+        </dd>
+
+        <dt class="col-sm-3">Vještina</dt>
+        <dd class="col-sm-9">@Model.vjestina?.naziv</dd>
+
+        <dt class="col-sm-3">Kategorija</dt>
+        <dd class="col-sm-9">@Model.vjestina?.kategorija?.naziv</dd>
+
+        <dt class="col-sm-3">Razina</dt>
+        <dd class="col-sm-9">@Model.razina</dd>
+    </dl>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="id" />
+    <button type="submit" class="btn btn-danger">Obriši</button>
+    <a asp-action="Index" class="btn btn-secondary">Odustani</a>
+</form>

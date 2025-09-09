@@ -1,0 +1,49 @@
+﻿@model IEnumerable<SkillSwap.Models.recenzije>
+
+@{
+    ViewData["Title"] = "Recenzije";
+}
+
+<h2>@ViewData["Title"]</h2>
+<hr />
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nova recenzija</a>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Ocjenjivač</th>
+            <th>Ocijenjeni</th>
+            <th>Sesija</th>
+            <th>Ocjena</th>
+            <th>Komentar</th>
+            <th>Datum</th>
+            <th style="width:180px;">Akcije</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.ocjenjivac?.prikazno_ime (@item.ocjenjivac?.korisnicko_ime)</td>
+                <td>@item.ocijenjeni?.prikazno_ime (@item.ocijenjeni?.korisnicko_ime)</td>
+                <td>
+                    @if (item.sesija != null)
+                    {
+                        <span>@item.sesija.mentor?.prikazno_ime → @item.sesija.polaznik?.prikazno_ime — @item.sesija.vjestina?.naziv</span>
+                    }
+                </td>
+                <td><strong>@item.ocjena</strong></td>
+                <td>@item.komentar</td>
+                <td>@item.datum?.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.id" class="btn btn-sm btn-warning">Uredi</a>
+                    <a asp-action="Details" asp-route-id="@item.id" class="btn btn-sm btn-info">Detalji</a>
+                    <a asp-action="Delete" asp-route-id="@item.id" class="btn btn-sm btn-danger">Obriši</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

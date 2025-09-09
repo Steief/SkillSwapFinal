@@ -1,0 +1,200 @@
+﻿@model SkillSwap.Models.korisnici
+@{
+    ViewData["Title"] = "Profil korisnika";
+    var K = Model;
+}
+
+<h2>@(K.prikazno_ime ?? K.korisnicko_ime)</h2>
+<p class="text-muted">
+    @K.korisnicko_ime • @K.email
+    @if (!string.IsNullOrWhiteSpace(K.lokacija))
+    {
+        <text> • @K.lokacija</text>
+    }
+</p>
+@if (!string.IsNullOrWhiteSpace(K.biografija))
+{
+    <div class="mb-3"><em>@K.biografija</em></div>
+}
+
+<hr />
+
+<h4>Vještine koje nudi</h4>
+@{
+    var vNudi = (K.korisnicke_vjestines ?? Enumerable.Empty<SkillSwap.Models.korisnicke_vjestine>())
+                .Where(cv => cv.strana == 1)
+                .OrderBy(cv => cv.vjestina?.naziv)
+                .ToList();
+}
+@if (!vNudi.Any())
+{
+    <div class="alert alert-light">Nema unosa.</div>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var cv in vNudi)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@cv.vjestina?.naziv <small class="text-muted">(@cv.vjestina?.kategorija?.naziv)</small></span>
+                <span class="badge bg-primary">Razina: @cv.razina</span>
+            </li>
+        }
+    </ul>
+}
+
+<h4>Vještine koje traži</h4>
+@{
+    var vTrazi = (K.korisnicke_vjestines ?? Enumerable.Empty<SkillSwap.Models.korisnicke_vjestine>())
+                 .Where(cv => cv.strana == 2)
+                 .OrderBy(cv => cv.vjestina?.naziv)
+                 .ToList();
+}
+@if (!vTrazi.Any())
+{
+    <div class="alert alert-light">Nema unosa.</div>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var cv in vTrazi)
+        {
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@cv.vjestina?.naziv <small class="text-muted">(@cv.vjestina?.kategorija?.naziv)</small></span>
+                <span class="badge bg-secondary">Razina: @cv.razina</span>
+            </li>
+        }
+    </ul>
+}
+
+<h4>Sesije kao mentor</h4>
+@{
+    var sMentor = (K.sesijementors ?? Enumerable.Empty<SkillSwap.Models.sesije>())
+                  .OrderByDescending(s => s.pocetak)
+                  .ToList();
+}
+@if (!sMentor.Any())
+{
+    <div class="alert alert-light">Nema sesija.</div>
+}
+else
+{
+    <table class="table table-sm table-bordered mb-3">
+        <thead class="table-light">
+            <tr>
+                <th>Polaznik</th>
+                <th>Vještina</th>
+                <th>Početak</th>
+                <th>Kraj</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in sMentor)
+            {
+                <tr>
+                    <td>@s.polaznik?.prikazno_ime</td>
+                    <td>@s.vjestina?.naziv</td>
+                    <td>@s.pocetak</td>
+                    <td>@s.kraj</td>
+                    <td>@s.status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4>Sesije kao polaznik</h4>
+@{
+    var sPolaznik = (K.sesijepolazniks ?? Enumerable.Empty<SkillSwap.Models.sesije>())
+                    .OrderByDescending(s => s.pocetak)
+                    .ToList();
+}
+@if (!sPolaznik.Any())
+{
+    <div class="alert alert-light">Nema sesija.</div>
+}
+else
+{
+    <table class="table table-sm table-bordered mb-3">
+        <thead class="table-light">
+            <tr>
+                <th>Mentor</th>
+                <th>Vještina</th>
+                <th>Početak</th>
+                <th>Kraj</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in sPolaznik)
+            {
+                <tr>
+                    <td>@s.mentor?.prikazno_ime</td>
+                    <td>@s.vjestina?.naziv</td>
+                    <td>@s.pocetak</td>
+                    <td>@s.kraj</td>
+                    <td>@s.status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4>Recenzije – napisane</h4>
+@{
+    var rNapisane = (K.recenzijeocjenjivacs ?? Enumerable.Empty<SkillSwap.Models.recenzije>())
+                    .OrderByDescending(r => r.datum)
+                    .ToList();
+}
+@if (!rNapisane.Any())
+{
+    <div class="alert alert-light">Nema recenzija.</div>
+}
+else
+{
+    <ul class="list-group mb-3">
+        @foreach (var r in rNapisane)
+        {
+            <li class="list-group-item">
+                <strong>@r.ocjena/5</strong> za <em>@r.sesija?.vjestina?.naziv</em> —
+                Ocijenjen: @r.ocijenjeni?.prikazno_ime
+                <div class="text-muted"><small>@r.datum</small></div>
+                @if (!string.IsNullOrWhiteSpace(r.komentar))
+                {
+                    <div>@r.komentar</div>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<h4>Recenzije – primljene</h4>
+@{
+    var rPrimljene = (K.recenzijeocijenjenis ?? Enumerable.Empty<SkillSwap.Models.recenzije>())
+                     .OrderByDescending(r => r.datum)
+                     .ToList();
+}
+@if (!rPrimljene.Any())
+{
+    <div class="alert alert-light">Nema recenzija.</div>
+}
+else
+{
+    <ul class="list-group mb-5">
+        @foreach (var r in rPrimljene)
+        {
+            <li class="list-group-item">
+                <strong>@r.ocjena/5</strong> za <em>@r.sesija?.vjestina?.naziv</em> —
+                Ocjenjivač: @r.ocjenjivac?.prikazno_ime
+                <div class="text-muted"><small>@r.datum</small></div>
+                @if (!string.IsNullOrWhiteSpace(r.komentar))
+                {
+                    <div>@r.komentar</div>
+                }
+            </li>
+        }
+    </ul>
+}
+
+<a asp-action="Index" class="btn btn-secondary">Natrag na listu</a>

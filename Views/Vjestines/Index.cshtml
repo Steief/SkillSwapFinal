@@ -1,0 +1,62 @@
+﻿@model IEnumerable<SkillSwap.Models.vjestine>
+@{
+    ViewData["Title"] = "Vještine";
+}
+@if (TempData["ok"] is string msg)
+{
+    <div class="alert alert-success">@msg</div>
+}
+
+<h2>Vještine</h2>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input type="text" name="q" value="@ViewBag.Q" class="form-control" placeholder="Traži po nazivu…" />
+    </div>
+    <div class="col-md-4">
+        @* ViewBag.Kategorije = new SelectList(..., "id","naziv") u kontroleru *@
+        @Html.DropDownList("kategorijaId", (SelectList)ViewBag.Kategorije, "Sve kategorije", new { @class = "form-control" })
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Filtriraj</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Poništi</a>
+        @if (User?.Identity?.IsAuthenticated ?? false)
+        {
+            <a asp-action="Create" class="btn btn-success ms-auto">Nova vještina</a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Nema vještina za prikaz.</div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Naziv</th>
+                <th>Kategorija</th>
+                <th style="width: 160px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var v in Model)
+        {
+            <tr>
+                <td>@v.naziv</td>
+                <td>@v.kategorija?.naziv</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@v.id" class="btn btn-sm btn-info">Detalji</a>
+                        @if (User?.Identity?.IsAuthenticated ?? false)
+                        {
+                            <a asp-action="Edit" asp-route-id="@v.id" class="btn btn-sm btn-warning">Uredi</a>
+                            <a asp-action="Delete" asp-route-id="@v.id" class="btn btn-sm btn-danger">Obriši</a>
+                        }
+                    </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

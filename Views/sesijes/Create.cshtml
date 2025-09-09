@@ -1,0 +1,74 @@
+﻿@model SkillSwap.Models.sesije
+@{
+    ViewData["Title"] = "Nova sesija";
+}
+
+<h2>Nova sesija</h2>
+<hr />
+
+<form asp-action="Create" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+
+    <!-- prikaži SVE validacijske poruke -->
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="mentor_id" class="form-label">Mentor</label>
+        <select asp-for="mentor_id" class="form-select" asp-items="ViewBag.mentor_id">
+            <option value="">-- odaberi mentora --</option>
+        </select>
+        <span asp-validation-for="mentor_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="polaznik_id" class="form-label">Polaznik</label>
+        <select asp-for="polaznik_id" class="form-select" asp-items="ViewBag.polaznik_id">
+            <option value="">-- odaberi polaznika --</option>
+        </select>
+        <span asp-validation-for="polaznik_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-12">
+        <label asp-for="vjestina_id" class="form-label">Vještina</label>
+        <select asp-for="vjestina_id" class="form-select" asp-items="ViewBag.vjestina_id">
+            <option value="">-- odaberi vještinu --</option>
+        </select>
+        <span asp-validation-for="vjestina_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="pocetak" class="form-label">Početak</label>
+        <!-- Za DateTime? siguran format za datetime-local -->
+        <input asp-for="pocetak" type="datetime-local" class="form-control"
+               value="@(Model?.pocetak.HasValue == true ? Model.pocetak.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+        <span asp-validation-for="pocetak" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="kraj" class="form-label">Kraj</label>
+        <input asp-for="kraj" type="datetime-local" class="form-control"
+               value="@(Model?.kraj.HasValue == true ? Model.kraj.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+        <span asp-validation-for="kraj" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="status" class="form-label">Status</label>
+        <input asp-for="status" class="form-control" placeholder="dogovoreno / odrađeno / otkazano" />
+        <span asp-validation-for="status" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-12">
+        <label asp-for="biljeske" class="form-label">Bilješke</label>
+        <textarea asp-for="biljeske" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="biljeske" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Spremi</button>
+        <a asp-action="Index" class="btn btn-secondary">Natrag</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

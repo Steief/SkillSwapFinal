@@ -1,0 +1,45 @@
+﻿@model SkillSwap.Models.recenzije
+@{
+    ViewData["Title"] = "Detalji recenzije";
+}
+<h2>Detalji recenzije</h2>
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Ocjenjivač</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.ocjenjivac_id">
+            @Model.ocjenjivac?.prikazno_ime (@Model.ocjenjivac?.korisnicko_ime)
+        </a>
+    </dd>
+
+    <dt class="col-sm-3">Ocijenjeni</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Korisnici" asp-action="Details" asp-route-id="@Model.ocijenjeni_id">
+            @Model.ocijenjeni?.prikazno_ime (@Model.ocijenjeni?.korisnicko_ime)
+        </a>
+    </dd>
+
+    <dt class="col-sm-3">Sesija</dt>
+    <dd class="col-sm-9">
+        @if (Model.sesija != null)
+        {
+            <a asp-controller="Sesijes" asp-action="Details" asp-route-id="@Model.sesija_id">
+                @Model.sesija.mentor?.prikazno_ime → @Model.sesija.polaznik?.prikazno_ime — @Model.sesija.vjestina?.naziv
+            </a>
+        }
+    </dd>
+
+    <dt class="col-sm-3">Ocjena</dt>
+    <dd class="col-sm-9">@Model.ocjena</dd>
+
+    <dt class="col-sm-3">Komentar</dt>
+    <dd class="col-sm-9">@Model.komentar</dd>
+
+    <dt class="col-sm-3">Datum</dt>
+    <dd class="col-sm-9">@Model.datum?.ToString("dd.MM.yyyy HH:mm")</dd>
+</dl>
+
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.id" class="btn btn-warning">Uredi</a>
+    <a asp-action="Index" class="btn btn-secondary">Natrag</a>
+</p>

@@ -1,0 +1,40 @@
+﻿@model SkillSwap.Models.recenzije
+
+@{
+    ViewData["Title"] = "Brisanje recenzije";
+}
+
+<h2>Brisanje recenzije</h2>
+
+<h3>Jeste li sigurni da želite obrisati ovu recenziju?</h3>
+<hr />
+
+<dl class="row">
+    <dt class="col-sm-2">Ocjena</dt>
+    <dd class="col-sm-10">@Model.ocjena</dd>
+
+    <dt class="col-sm-2">Komentar</dt>
+    <dd class="col-sm-10">@Model.komentar</dd>
+
+    <dt class="col-sm-2">Datum</dt>
+    <dd class="col-sm-10">@Model.datum</dd>
+
+    <dt class="col-sm-2">Ocjenjivač</dt>
+    <dd class="col-sm-10">@Model.ocjenjivac?.prikazno_ime</dd>
+
+    <dt class="col-sm-2">Ocijenjeni</dt>
+    <dd class="col-sm-10">@Model.ocijenjeni?.prikazno_ime</dd>
+
+    <dt class="col-sm-2">Sesija</dt>
+    <dd class="col-sm-10">
+        @((Model.sesija?.mentor?.prikazno_ime ?? "Mentor")
+            + " → " + (Model.sesija?.polaznik?.prikazno_ime ?? "Polaznik")
+            + " — " + (Model.sesija?.vjestina?.naziv ?? "Vještina"))
+    </dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="id" />
+    <button type="submit" class="btn btn-danger">Obriši</button>
+    <a asp-action="Index" class="btn btn-secondary">Natrag na listu</a>
+</form>

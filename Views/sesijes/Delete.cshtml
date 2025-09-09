@@ -1,0 +1,38 @@
+﻿@model SkillSwap.Models.sesije
+
+@{
+    ViewData["Title"] = "Brisanje sesije";
+}
+
+<h2>Brisanje sesije</h2>
+
+<h3>Jeste li sigurni da želite obrisati ovu sesiju?</h3>
+<hr />
+<dl class="row">
+    <dt class="col-sm-2">Mentor</dt>
+    <dd class="col-sm-10">@Model.mentor?.prikazno_ime</dd>
+
+    <dt class="col-sm-2">Polaznik</dt>
+    <dd class="col-sm-10">@Model.polaznik?.prikazno_ime</dd>
+
+    <dt class="col-sm-2">Vještina</dt>
+    <dd class="col-sm-10">@Model.vjestina?.naziv</dd>
+
+    <dt class="col-sm-2">Početak</dt>
+    <dd class="col-sm-10">@Model.pocetak</dd>
+
+    <dt class="col-sm-2">Kraj</dt>
+    <dd class="col-sm-10">@Model.kraj</dd>
+
+    <dt class="col-sm-2">Status</dt>
+    <dd class="col-sm-10">@Model.status</dd>
+
+    <dt class="col-sm-2">Bilješke</dt>
+    <dd class="col-sm-10">@Model.biljeske</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="id" />
+    <button type="submit" class="btn btn-danger">Obriši</button>
+    <a asp-action="Index" class="btn btn-secondary">Natrag na listu</a>
+</form>

@@ -1,0 +1,52 @@
+﻿@model SkillSwap.Models.vjestine
+@{
+    ViewData["Title"] = "Nova vještina";
+}
+
+<h2>Nova vještina</h2>
+<hr />
+
+<form asp-action="Create" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+
+    <!-- 👇 prikaži SVE greške -->
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    @if (ViewBag.AllErrors is IEnumerable<string> errs && errs.Any())
+    {
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach (var e in errs)
+                {
+                    <li>@e</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (ViewBag.DbError is string dbErr)
+    {
+        <div class="alert alert-warning">DB poruka: @dbErr</div>
+    }
+
+    <div class="col-md-6">
+        <label asp-for="naziv" class="form-label">Naziv</label>
+        <input asp-for="naziv" class="form-control" />
+        <span asp-validation-for="naziv" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label">Kategorija</label>
+        <select asp-for="kategorija_id" class="form-control"
+                asp-items="@(ViewData["kategorija_id"] as SelectList)"></select>
+        <span asp-validation-for="kategorija_id" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Spremi</button>
+        <a asp-action="Index" class="btn btn-secondary">Natrag</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

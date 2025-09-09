@@ -1,0 +1,58 @@
+﻿@model SkillSwap.Models.KorisnikEditVM
+@{
+    ViewData["Title"] = "Uredi profil";
+}
+
+<h2>Uredi profil</h2>
+<hr />
+
+@if (TempData["ok"] != null)
+{
+    <div class="alert alert-success">@TempData["ok"]</div>
+}
+
+<form asp-action="Edit" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label class="form-label">Korisničko ime</label>
+        <input class="form-control" value="@Model.KorisnickoIme" readonly />
+        <div class="form-text">Korisničko ime se ne može mijenjati.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="PrikaznoIme" class="form-label"></label>
+        <input asp-for="PrikaznoIme" class="form-control" />
+        <span asp-validation-for="PrikaznoIme" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Lokacija" class="form-label"></label>
+        <input asp-for="Lokacija" class="form-control" />
+        <span asp-validation-for="Lokacija" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Biografija" class="form-label"></label>
+        <textarea asp-for="Biografija" rows="4" class="form-control"></textarea>
+        <span asp-validation-for="Biografija" class="text-danger"></span>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Spremi</button>
+        <a asp-action="ChangePassword" class="btn btn-outline-secondary">Promijeni lozinku</a>
+        <a asp-action="Details" asp-route-id="@User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value"
+           class="btn btn-light">Natrag na profil</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

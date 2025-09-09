@@ -1,0 +1,24 @@
+﻿@model SkillSwap.Models.vjestine
+@{
+    ViewData["Title"] = "Obriši vještinu";
+}
+
+<h1>Obriši vještinu</h1>
+<hr />
+
+<h5>Jesi li siguran da želiš obrisati ovu vještinu?</h5>
+
+<dl class="row">
+    <dt class="col-sm-2">Naziv</dt>
+    <dd class="col-sm-10">@Model.naziv</dd>
+
+    <dt class="col-sm-2">Kategorija</dt>
+    <dd class="col-sm-10">@Model.kategorija?.naziv</dd>
+</dl>
+
+<form asp-action="Delete" method="post" class="mt-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="id" />
+    <button type="submit" class="btn btn-danger">Obriši</button>
+    <a asp-action="Index" class="btn btn-secondary">Odustani</a>
+</form>
